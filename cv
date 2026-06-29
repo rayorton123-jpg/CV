@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Australian CV</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #e9ecef;
+            --success: #28a745;
+            --danger: #dc3545;
+            --text: #333333;
+            --bg: #f4f7f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 480px; /* Mobile width */
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 0;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        p.instruction {
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .emoji-banner {
+            font-size: 4rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        /* Buttons */
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.outline {
+            background-color: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        button.correct { background-color: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        button.incorrect { background-color: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        
+        button.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Question Cards for Level 1 & 3 */
+        .card {
+            background: var(--secondary);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Feedback Modal */
+        #feedback-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .feedback-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .feedback-box h3 {
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        .feedback-box p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Grid for skills */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .skills-grid button {
+            margin-bottom: 0;
+            font-size: 1rem;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>CV Builder Australia</header>
+
+    <div id="screen-intro" class="screen active">
+        <div class="emoji-banner">👩‍💼 🏭 🧹</div>
+        <h2>Welcome!</h2>
+        <p class="instruction">Let's build a good Australian CV for finding a job. <br><br>Help <b>Ali</b> get a Warehouse job, and help <b>Maria</b> get a Cleaning job.</p>
+        <button onclick="showScreen('screen-lvl1')">Start Game</button>
+    </div>
+
+    <div id="screen-lvl1" class="screen">
+        <h2>Level 1: Personal Details</h2>
+        <p class="instruction">What goes at the top of your CV?</p>
+        
+        <div class="card" id="lvl1-card">Full Name (Ali Hassan)</div>
+        
+        <div class="button-row">
+            <button class="outline" onclick="checkLvl1(true)">✅ Put on CV</button>
+            <button class="outline" onclick="checkLvl1(false)">❌ Do NOT put on CV</button>
+        </div>
+    </div>
+
+    <div id="screen-lvl2" class="screen">
+        <h2>Level 2: The Summary</h2>
+        <p class="instruction">Maria wants a cleaning job. Which sentence is best to start her CV?</p>
+        <div class="emoji-banner">🧽</div>
+        <button class="outline" onclick="showFeedback(false, 'This is about free time. A CV is for work!')">
+            "I am Maria. I like to watch movies on the weekend and relax."
+        </button>
+        <button class="outline" onclick="showFeedback(true, 'Great job! This tells the boss about her skills and experience right away.', 'screen-lvl3')">
+            "Hard-working cleaner with 2 years of experience. Good at working in a team."
+        </button>
+    </div>
+
+    <div id="screen-lvl3" class="screen">
+        <h2>Level 3: Job Duties</h2>
+        <p class="instruction">Match the job duties to the right job.</p>
+        
+        <div class="card" id="lvl3-card">Pack boxes safely.</div>
+        
+        <div class="button-row">
+            <button class="outline" onclick="checkLvl3('warehouse')">📦 Warehouse Worker</button>
+            <button class="outline" onclick="checkLvl3('cleaner')">🧹 Cleaner</button>
+        </div>
+    </div>
+
+    <div id="screen-lvl4" class="screen">
+        <h2>Level 4: Skills</h2>
+        <p class="instruction">Ali needs to list his skills. Pick <b>3 good skills</b> for a physical job.</p>
+        
+        <div class="skills-grid" id="skills-container">
+            <button class="outline skill-btn" onclick="toggleSkill(this, true, 'Bosses like workers who arrive on time!')">Always on time</button>
+            <button class="outline skill-btn" onclick="toggleSkill(this, false, 'Bosses want workers who wake up and arrive on time!')">Sleeping late</button>
+            <button class="outline skill-btn" onclick="toggleSkill(this, true, 'Safety is very important!')">Safe manual handling</button>
+            <button class="outline skill-btn" onclick="toggleSkill(this, false, 'Safety rules are very important in a warehouse.')">Bad at listening to rules</button>
+            <button class="outline skill-btn" style="grid-column: span 2;" onclick="toggleSkill(this, true, 'Working together is key!')">Teamwork</button>
+        </div>
+    </div>
+
+    <div id="screen-lvl5" class="screen">
+        <h2>Level 5: References</h2>
+        <p class="instruction">A Reference is someone the boss can call to ask about your work. Who is a good Reference?</p>
+        
+        <button class="outline" style="text-align: left;" onclick="showFeedback(true, 'Perfect! A supervisor can tell them you are a safe and hard worker.', 'screen-outro')">
+            <span style="font-size: 1.5rem">👨‍💼</span> Your old supervisor or manager
+        </button>
+        <button class="outline" style="text-align: left;" onclick="showFeedback(false, 'Family members are not professional references for a job.')">
+            <span style="font-size: 1.5rem">👩‍👦</span> Your mother or brother
+        </button>
+    </div>
+
+    <div id="screen-outro" class="screen">
+        <div class="emoji-banner">🎉 📄</div>
+        <h2>Congratulations!</h2>
+        <p class="instruction">You know how to write a great Australian CV. Ali and Maria are ready to apply for jobs!</p>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+
+    <div id="feedback-overlay">
+        <div class="feedback-box">
+            <h3 id="fb-title">Correct!</h3>
+            <p id="fb-text">Explanation goes here.</p>
+            <button onclick="closeFeedback()" id="fb-btn">Continue</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // System Functions
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    let nextAction = null;
+
+    function showFeedback(isCorrect, message, nextScreenId = null, customAction = null) {
+        const overlay = document.getElementById('feedback-overlay');
+        const title = document.getElementById('fb-title');
+        const text = document.getElementById('fb-text');
+        
+        if (isCorrect) {
+            title.innerText = "✅ Correct!";
+            title.style.color = "var(--success)";
+        } else {
+            title.innerText = "❌ Try Again!";
+            title.style.color = "var(--danger)";
+        }
+        
+        text.innerText = message;
+        overlay.style.display = "flex";
+
+        nextAction = () => {
+            if (isCorrect && nextScreenId) {
+                showScreen(nextScreenId);
+            }
+            if (isCorrect && customAction) {
+                customAction();
+            }
+        };
+    }
+
+    function closeFeedback() {
+        document.getElementById('feedback-overlay').style.display = "none";
+        if (nextAction) {
+            nextAction();
+            nextAction = null;
+        }
+    }
+
+    // Level 1 Logic
+    const lvl1Questions = [
+        { text: "Full Name (Ali Hassan)", onCV: true, msg: "The boss needs to know your name." },
+        { text: "Phone Number (0412 345 678)", onCV: true, msg: "The boss needs to call you." },
+        { text: "Age (32 years old)", onCV: false, msg: "In Australia, you do not need to put your age on a CV." },
+        { text: "Email address (ali.h@email.com)", onCV: true, msg: "Make sure it looks professional." },
+        { text: "Family (Married, 2 kids)", onCV: false, msg: "Personal family details are not needed for a job application." }
+    ];
+    let lvl1Index = 0;
+
+    function checkLvl1(userChoice) {
+        let q = lvl1Questions[lvl1Index];
+        let isCorrect = (userChoice === q.onCV);
+        
+        let action = () => {
+            lvl1Index++;
+            if (lvl1Index < lvl1Questions.length) {
+                document.getElementById('lvl1-card').innerText = lvl1Questions[lvl1Index].text;
+            } else {
+                showScreen('screen-lvl2');
+            }
+        };
+
+        showFeedback(isCorrect, isCorrect ? "Yes! " + q.msg : "Actually... " + q.msg, null, action);
+    }
+
+    // Level 3 Logic
+    const lvl3Questions = [
+        { text: "Pack boxes safely.", job: "warehouse" },
+        { text: "Mop floors and empty rubbish.", job: "cleaner" },
+        { text: "Drive a forklift.", job: "warehouse" },
+        { text: "Use safe chemicals.", job: "cleaner" }
+    ];
+    let lvl3Index = 0;
+
+    function checkLvl3(userChoice) {
+        let q = lvl3Questions[lvl3Index];
+        let isCorrect = (userChoice === q.job);
+        
+        let action = () => {
+            lvl3Index++;
+            if (lvl3Index < lvl3Questions.length) {
+                document.getElementById('lvl3-card').innerText = lvl3Questions[lvl3Index].text;
+            } else {
+                showFeedback(true, "Excellent! Always write exactly what you did at your last job using clear words.", 'screen-lvl4');
+            }
+        };
+
+        if (isCorrect) {
+            showFeedback(true, "Great job matching the skill!", null, action);
+        } else {
+            showFeedback(false, "Not quite. Think about which job does this task.");
+        }
+    }
+
+    // Level 4 Logic
+    let correctSkillsFound = 0;
+    
+    function toggleSkill(btn, isCorrect, msg) {
+        if (btn.classList.contains('selected') || btn.classList.contains('correct') || btn.classList.contains('incorrect')) return;
+
+        if (isCorrect) {
+            btn.classList.remove('outline');
+            btn.classList.add('correct');
+            correctSkillsFound++;
+            
+            if (correctSkillsFound >= 3) {
+                showFeedback(true, "Perfect! You found all 3 good skills for Ali's CV.", 'screen-lvl5');
+            } else {
+                showFeedback(true, msg);
+            }
+        } else {
+            btn.classList.remove('outline');
+            btn.classList.add('incorrect');
+            showFeedback(false, msg, null, () => {
+                // reset wrong button after showing feedback
+                btn.classList.remove('incorrect');
+                btn.classList.add('outline');
+            });
+        }
+    }
+
+</script>
+
+</body>
+</html>
